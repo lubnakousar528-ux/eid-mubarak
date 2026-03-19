@@ -1,0 +1,161 @@
+ <!DOCTYPE html>
+<html>
+<head>
+  <title>Eid Card</title>
+
+  <style>
+ body {
+  text-align: center;
+  font-family: Arial;
+  background: linear-gradient(135deg, #0b3d2e, #145c42);
+  color: #FFD700;
+  padding-top: 80px;
+  overflow: hidden;
+}
+
+input {
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 5px;
+  border: none;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  background: #FFD700;
+  color: #0b3d2e;
+  border: none;
+  cursor: pointer;
+  margin-left: 10px;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+#result {
+  margin-top: 40px;
+  font-size: 32px;
+  font-weight: bold;
+  opacity: 0;
+  transition: 1s;
+  text-shadow: 0 0 10px #FFD700;
+}
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>🌙 Eid Card Generator</h1>
+
+  <input type="text" id="name" placeholder="Enter your name dear">
+  <button onclick="showEid()">Show</button>
+
+  <div id="result"></div>
+  <canvas id="confetti"></canvas>
+
+  <script>
+    function showEid() {
+      let name = document.getElementById("name").value;
+
+      if (name === "") {
+        alert("Name likho!");
+      } else {
+        let msg = "Eid Mubarak " + name + "🌙✨\n\n\nMay Allah make each of your days as beautiful and joyful as Eid 🤍✨";
+
+        let result = document.getElementById("result");
+        result.innerText = "🎉 " + msg + " 🌙✨";
+        result.style.opacity = 1;
+
+        speak(msg); // 🔊 voice call
+        startConfetti();
+      }
+    }
+
+    // 🔊 Voice Function
+    function speak(text) {
+  let speech = new SpeechSynthesisUtterance(text);
+
+  function setVoice() {
+    let voices = window.speechSynthesis.getVoices();
+
+    console.log(voices); // 👈 check karna ho to
+
+    let femaleVoice = voices.find(v =>
+      v.name.includes("Zira") ||
+      v.name.includes("Female") ||
+      v.name.includes("Google UK English Female")
+    );
+
+    if (femaleVoice) {
+      speech.voice = femaleVoice;
+    }
+
+    speech.lang = "en-US";
+    speech.rate = 0.9;
+
+    window.speechSynthesis.speak(speech);
+  }
+
+  // 👇 IMPORTANT PART
+  if (speechSynthesis.getVoices().length === 0) {
+    speechSynthesis.onvoiceschanged = setVoice;
+  } else {
+    setVoice();
+  }
+}
+
+    // 🎊 Confetti
+    function startConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      let pieces = [];
+
+      for (let i = 0; i < 100; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: Math.random() * 5 + 2,
+          speed: Math.random() * 3 + 1
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        pieces.forEach(p => {
+          ctx.fillStyle = "gold";
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        });
+
+        update();
+      }
+
+      function update() {
+        pieces.forEach(p => {
+          p.y += p.speed;
+          if (p.y > canvas.height) p.y = 0;
+        });
+      }
+
+      function loop() {
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      loop();
+    }
+  </script>
+
+</body>
+</html>
